@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be My Valentine ❤️</title>
+
+<style>
+body{
+margin:0;
+font-family:'Comic Sans MS', cursive;
+background:#ffc2d1;
+overflow:hidden;
+text-align:center;
+}
+
+/* Fullscreen Envelope */
+.envelopeScreen{
+position:absolute;
+width:100%;
+height:100%;
+background:#ff8fa3;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+transition:1s;
+}
+
+.flap{
+position:absolute;
+top:0;
+width:100%;
+height:50%;
+background:#ff4d6d;
+clip-path:polygon(0 0,100% 0,50% 100%);
+transform-origin:top;
+transition:1s;
+}
+
+.opened .flap{
+transform:rotateX(180deg);
+}
+
+#openBtn{
+padding:20px 40px;
+font-size:22px;
+border:none;
+border-radius:40px;
+background:#ff0054;
+color:white;
+cursor:pointer;
+z-index:2;
+}
+
+/* Popup */
+.popup{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+padding:70px;
+width:85%;
+max-width:600px;
+border-radius:30px;
+box-shadow:0 20px 60px rgba(0,0,0,0.4);
+z-index:10;
+display:none;
+animation:pop 0.4s ease;
+}
+
+@keyframes pop{
+from{transform:translate(-50%,-50%) scale(0);}
+to{transform:translate(-50%,-50%) scale(1);}
+}
+
+.popup h1{
+margin-bottom:25px;
+line-height:1.6;
+}
+
+.popup h2{
+margin-bottom:25px;
+line-height:1.6;
+}
+
+button{
+padding:15px 30px;
+border:none;
+border-radius:30px;
+font-size:18px;
+cursor:pointer;
+margin:10px;
+}
+
+#yesBtn{background:#ff0054;color:white;}
+#noBtn{background:#444;color:white;}
+
+.close{
+position:absolute;
+top:20px;
+right:25px;
+font-size:22px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.heart{
+position:fixed;
+bottom:-20px;
+font-size:25px;
+animation:floatUp 6s linear infinite;
+}
+
+@keyframes floatUp{
+to{transform:translateY(-110vh);opacity:0;}
+}
+
+.signature{
+position:absolute;
+bottom:25px;
+font-size:22px;
+color:#880e4f;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Background Music -->
+<audio id="bgMusic" loop>
+<source src="love.mp3" type="audio/mp3">
+</audio>
+
+<!-- Cat Sound -->
+<audio id="catSound">
+<source src="cat.mp3" type="audio/mp3">
+</audio>
+
+<!-- Full Screen Envelope -->
+<div id="envelope" class="envelopeScreen">
+<div class="flap"></div>
+<button id="openBtn">OPEN 💌</button>
+<div class="signature">From Justine ❤️</div>
+</div>
+
+<!-- Greeting Popup -->
+<div id="greetPopup" class="popup">
+<h1 id="greetText"></h1>
+<img src="greeting.gif" width="220">
+</div>
+
+<!-- Question Popup -->
+<div id="questionPopup" class="popup">
+<h2>Will you be my Valentine?</h2>
+<button id="yesBtn">YES 💖</button>
+<button id="noBtn">NO 😈</button>
+</div>
+
+<!-- NO Popup -->
+<div id="noPopup" class="popup">
+<span class="close" onclick="closeNo()">X</span>
+<h2>There’s no other option — it’s just me. 😌❤️</h2>
+<img src="no.gif" width="200">
+</div>
+
+<!-- YES Popup -->
+<div id="yesPopup" class="popup">
+<span class="close" onclick="closeYes()">X</span>
+<h1>Yeyyy she said YES ❤️</h1>
+<p>I knew you can't resist me 😌</p>
+<img src="cat.gif" width="200">
+</div>
+
+<script>
+
+const name = "Jane"; // Fixed name
+document.getElementById("greetText").innerHTML =
+`Hellooooo my BB (${name})!! 💖 <br><br>
+Happy Valentine's Day 🌹`;
+
+const envelope=document.getElementById("envelope");
+const openBtn=document.getElementById("openBtn");
+const greetPopup=document.getElementById("greetPopup");
+const questionPopup=document.getElementById("questionPopup");
+const yesPopup=document.getElementById("yesPopup");
+const noPopup=document.getElementById("noPopup");
+const noBtn=document.getElementById("noBtn");
+const bgMusic=document.getElementById("bgMusic");
+const catSound=document.getElementById("catSound");
+
+let noCount=0;
+let catPlayed=false;
+
+/* Tone down cat sound */
+catSound.volume = 0.3;
+
+/* Open Envelope */
+openBtn.onclick=function(){
+bgMusic.play();
+envelope.classList.add("opened");
+openBtn.style.display="none";
+
+setTimeout(()=>{
+greetPopup.style.display="block";
+},4000); // 4 seconds delay
+
+setTimeout(()=>{
+greetPopup.style.display="none";
+questionPopup.style.display="block";
+},10000);
+};
+
+/* YES */
+document.getElementById("yesBtn").onclick=function(){
+yesPopup.style.display="block";
+
+if(!catPlayed){
+catSound.play();
+catPlayed=true;
+}
+
+/* Floating Hearts */
+for(let i=0;i<30;i++){
+let heart=document.createElement("div");
+heart.className="heart";
+heart.innerHTML="❤️";
+heart.style.left=Math.random()*100+"vw";
+heart.style.animationDuration=(Math.random()*3+3)+"s";
+document.body.appendChild(heart);
+}
+};
+
+/* NO */
+noBtn.onclick=function(){
+noCount++;
+noBtn.style.transform=`scale(${1+noCount*0.3})`;
+
+if(noCount>=5){
+questionPopup.style.display="none";
+noPopup.style.display="block";
+}
+};
+
+function closeNo(){
+noPopup.style.display="none";
+
+/* Remove NO button permanently */
+noBtn.remove();
+
+/* Reopen question popup automatically */
+questionPopup.style.display="block";
+}
+
+function closeYes(){
+yesPopup.style.display="none";
+}
+
+</script>
+
+
+
+</body>
+</html>
+
+
